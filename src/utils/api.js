@@ -1,7 +1,7 @@
 // Frontend API client for Vercel Serverless + Neon Postgres backend
-// Gracefully falls back when /api is unavailable during standalone Vite dev
 
 const CLIENT_ID_KEY = 'photocardbd_client_id_v1';
+const ADMIN_TOKEN_KEY = 'photocardbd_admin_token_v1';
 
 export function getClientId() {
   try {
@@ -16,31 +16,44 @@ export function getClientId() {
   }
 }
 
-async function requestJson(path, options = {}) {
+export function getAdminToken() {
   try {
-    const res = await fetch(path, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-      ...options,
-    });
+    return localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAdminToken(token) {
+  try {
+    if (token) localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    else localStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+async function requestJson(path, options = {}, withAdminAuth = false) {
+  try {
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (withAdminAuth) {
+      const token = getAdminToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(path, { ...options, headers });
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) return null;
     const data = await res.json();
-    if (!res.ok) return { ok: false, error: data?.error || `HTTP ${res.status}` };
+    if (!res.ok) return { ok: false, status: res.status, error: data?.error || `HTTP ${res.status}` };
     return data;
   } catch {
     return null;
   }
 }
 
+/* ---------- Public APIs ---------- */
 export async function fetchSiteSettings() {
   return requestJson('/api/settings');
-}
-
-export async function saveSiteSetting(key, value) {
-  return requestJson('/api/settings', {
-    method: 'PUT',
-    body: JSON.stringify({ key, value }),
-  });
 }
 
 export async function fetchPoll() {
@@ -92,8 +105,67 @@ export async function deleteCreationFromDb(id) {
   });
 }
 
-export async function checkDbHealth() {
-  return requestJson('/api/health');
+/* ---------- Admin-Only Protected APIs ---------- */
+export async function checkAdminSession() {
+  return requestJson('/api/admin-auth', { method: 'GET' }, true);
+}
+
+export async function adminLogin(username, password) {
+  return requestJson('/api/admin-auth', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function adminLogout() {
+  const res = await requestJson('/api/admin-auth', { method: 'DELETE' }, true);
+  setAdminToken('');
+  return res;
+}
+
+export async function adminChangeCredentials({ currentPassword, newUsername, newPassword }) {
+  return requestJson(
+    '/api/admin-auth',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ currentPassword, newUsername, newPassword }),
+    },
+    true
+  );
+}
+
+export async function fetchAdminOverview() {
+  return requestJson('/api/admin-overview', { method: 'GET' }, true);
+}
+
+export async function adminSaveSiteSetting(key, value) {
+  return requestJson(
+    '/api/settings',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ key, value }),
+    },
+    true
+  );
+}
+
+export async function adminDeleteResource(resource, id) {
+  return requestJson(
+    `/api/admin-overview?resource=${encodeURIComponent(resource)}&id=${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+    true
+  );
+}
+
+export async function adminUpdatePoll(pollOptions) {
+  return requestJson(
+    '/api/admin-overview',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ action: 'update_poll', pollOptions }),
+    },
+    true
+  );
 }
 
 export function createCanvasThumbnail(canvas, maxWidth = 360) {

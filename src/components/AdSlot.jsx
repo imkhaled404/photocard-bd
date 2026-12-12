@@ -1,35 +1,34 @@
 import React, { useEffect, useRef } from 'react';
-import { Megaphone, Settings } from 'lucide-react';
 import { ensureAdsenseScript, isValidPublisherId } from '../config/adsense';
 
 const FORMAT_META = {
   leaderboard: {
     className: 'ad-slot-leaderboard',
-    sizeText: '728 × 90 · Responsive Display Ad',
+    sizeText: '728 × 90 · Responsive Display',
     adFormat: 'horizontal',
     slotKey: 'topLeaderboard',
   },
   midLeaderboard: {
     className: 'ad-slot-leaderboard',
-    sizeText: '970 × 90 · In-Article Display Ad',
+    sizeText: '970 × 90 · Display Banner',
     adFormat: 'auto',
     slotKey: 'midLeaderboard',
   },
   infeed: {
     className: 'ad-slot-infeed',
-    sizeText: 'In-Feed Native Ad · Fluid',
+    sizeText: 'Sponsored · In-Feed Ad',
     adFormat: 'fluid',
     slotKey: 'inFeed',
   },
   rectangle: {
     className: 'ad-slot-rectangle',
-    sizeText: '300 × 250 · Medium Rectangle',
+    sizeText: '300 × 250 · Display Ad',
     adFormat: 'rectangle',
     slotKey: 'editorSidebar',
   },
   preDownload: {
     className: 'ad-slot-leaderboard',
-    sizeText: '336 × 280 / Responsive · Pre-Download Slot',
+    sizeText: '336 × 280 · Display Ad',
     adFormat: 'auto',
     slotKey: 'preDownload',
   },
@@ -38,8 +37,7 @@ const FORMAT_META = {
 export default function AdSlot({
   variant = 'leaderboard',
   adConfig,
-  onOpenSettings,
-  label = 'বিজ্ঞাপন · Google AdSense',
+  label = 'বিজ্ঞাপন',
   compact = false,
 }) {
   const insRef = useRef(null);
@@ -80,19 +78,8 @@ export default function AdSlot({
           />
         ) : (
           <div className="ad-demo-content">
-            <div className="ad-demo-brand">
-              <Megaphone size={15} />
-              <span>Google AdSense প্লেসমেন্ট রেডি</span>
-            </div>
-            <div className="ad-demo-meta">
-              {meta.sizeText} · Slot ID: <code>{slotId}</code>
-            </div>
-            {onOpenSettings && (
-              <button type="button" className="ad-config-link" onClick={onOpenSettings}>
-                <Settings size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-                আপনার AdSense Publisher ID (ca-pub-...) যুক্ত করুন
-              </button>
-            )}
+            <div className="ad-demo-brand">Google AdSense</div>
+            <div className="ad-demo-meta">{meta.sizeText}</div>
           </div>
         )}
       </div>

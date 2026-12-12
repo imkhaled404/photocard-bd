@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Phone, Mail, MapPin, BarChart3, X, CheckCircle2, Sparkles } from 'lucide-react';
 import { fetchPoll, submitPollVote } from '../utils/api';
+import { isValidPublisherId } from '../config/adsense';
 
 const FALLBACK_POLL = [
   { id: 'video', label: 'পত্রিকা স্টাইল ভিডিও নিউজ এডিটর', votes: 642 },
@@ -8,7 +9,7 @@ const FALLBACK_POLL = [
   { id: 'frame', label: 'নির্বাচন ও ঈদ ফটো/টেক্সট ফ্রেম', votes: 384 },
 ];
 
-export default function Footer({ onNavigate, onOpenAdModal, adConfig, onDismissAnchor }) {
+export default function Footer({ onNavigate, adConfig, siteInfo, onDismissAnchor }) {
   const [pollOpen, setPollOpen] = useState(false);
   const [pollOptions, setPollOptions] = useState(FALLBACK_POLL);
   const [votedId, setVotedId] = useState(() => localStorage.getItem('photocardbd_poll_vote') || '');
@@ -36,6 +37,7 @@ export default function Footer({ onNavigate, onOpenAdModal, adConfig, onDismissA
   };
 
   const totalVotes = pollOptions.reduce((s, o) => s + Number(o.votes || 0), 0);
+  const isLiveAds = adConfig?.enabled && isValidPublisherId(adConfig?.publisherId);
 
   return (
     <>
@@ -47,18 +49,14 @@ export default function Footer({ onNavigate, onOpenAdModal, adConfig, onDismissA
                 <div className="brand-icon">
                   <Sparkles size={18} />
                 </div>
-                <strong style={{ color: '#fff', fontSize: '1.15rem' }}>ফটো কার্ড বিডি</strong>
+                <strong style={{ color: '#fff', fontSize: '1.15rem' }}>
+                  {siteInfo?.siteName || 'ফটো কার্ড বিডি'}
+                </strong>
               </div>
-              <p style={{ fontSize: '0.9rem', lineHeight: 1.65, color: '#94a3b8', marginBottom: 14 }}>
-                বাংলাদেশের সবচেয়ে জনপ্রিয় অনলাইন ফটো ফ্রেম, ১৮৪+ বাংলা নিউজ ফটোকার্ড ও পত্রিকা স্টাইল ভিডিও নিউজ মেকার। খুব সহজেই আপনার পছন্দের রাজনৈতিক, সামাজিক, উৎসব ও সংবাদমাধ্যমের কার্ড তৈরি করুন একদম ফ্রিতে।
+              <p style={{ fontSize: '0.9rem', lineHeight: 1.65, color: '#94a3b8' }}>
+                {siteInfo?.footerBio ||
+                  'বাংলাদেশের সবচেয়ে জনপ্রিয় অনলাইন ফটো ফ্রেম, ১৮৪+ বাংলা নিউজ ফটোকার্ড ও পত্রিকা স্টাইল ভিডিও নিউজ মেকার। খুব সহজেই আপনার পছন্দের রাজনৈতিক, সামাজিক, উৎসব ও সংবাদমাধ্যমের কার্ড তৈরি করুন একদম ফ্রিতে।'}
               </p>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={onOpenAdModal}
-              >
-                Google AdSense সেটআপ করুন
-              </button>
             </div>
 
             <div>
@@ -86,13 +84,13 @@ export default function Footer({ onNavigate, onOpenAdModal, adConfig, onDismissA
               <h3 className="footer-heading">যোগাযোগ ও সাপোর্ট</h3>
               <ul className="footer-links">
                 <li style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Phone size={15} color="#10b981" /> হটলাইন: 01580-578930
+                  <Phone size={15} color="#10b981" /> হটলাইন: {siteInfo?.hotline || '01580-578930'}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Mail size={15} color="#10b981" /> support@photocardbd.com
+                  <Mail size={15} color="#10b981" /> {siteInfo?.email || 'support@photocardbd.com'}
                 </li>
                 <li style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <MapPin size={15} color="#10b981" /> গুলশান, ঢাকা, বাংলাদেশ - ১২১২
+                  <MapPin size={15} color="#10b981" /> {siteInfo?.address || 'গুলশান, ঢাকা, বাংলাদেশ - ১২১২'}
                 </li>
               </ul>
             </div>
@@ -108,13 +106,13 @@ export default function Footer({ onNavigate, onOpenAdModal, adConfig, onDismissA
           </div>
 
           <div className="footer-bottom">
-            <span>© 2026 Photo Card BD Studio. All rights reserved.</span>
-            <span>ডিজাইনার গাইডলাইন · ব্যবহার শর্তাবলী · গোপনীয়তা নীতি · AdSense Ready</span>
+            <span>© 2026 {siteInfo?.siteName || 'Photo Card BD'}. All rights reserved.</span>
+            <span>ডিজাইনার গাইডলাইন · ব্যবহার শর্তাবলী · গোপনীয়তা নীতি</span>
           </div>
         </div>
       </footer>
 
-      {/* Floating Live Poll Widget (mirrors photocardbd.com bottom poll) */}
+      {/* Floating Live Poll Widget */}
       <button
         type="button"
         className="poll-fab"
@@ -178,23 +176,16 @@ export default function Footer({ onNavigate, onOpenAdModal, adConfig, onDismissA
         </div>
       )}
 
-      {/* Sticky Bottom Google AdSense Anchor Bar */}
-      {adConfig?.enabled && adConfig?.showAnchorAd && (
+      {/* Sticky Bottom Google AdSense Anchor Bar (clean visitor-facing, no admin setup buttons) */}
+      {adConfig?.enabled && adConfig?.showAnchorAd && (isLiveAds || adConfig?.showPreviewPlaceholders) && (
         <div className="ad-anchor-bar">
           <button type="button" className="ad-anchor-close" onClick={onDismissAnchor}>
             × বিজ্ঞাপন বন্ধ করুন
           </button>
-          <span className="badge badge-dark" style={{ fontSize: '0.68rem' }}>AdSense Anchor</span>
+          <span className="badge badge-dark" style={{ fontSize: '0.68rem' }}>বিজ্ঞাপন</span>
           <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-            {adConfig.publisherId
-              ? `Live Anchor Slot (${adConfig.slots?.bottomAnchor})`
-              : 'Sticky Bottom Google AdSense Slot (320×50 / 728×50) — অ্যাড সেটিংস থেকে Publisher ID দিন'}
+            {isLiveAds ? 'Google AdSense Anchor' : 'Google AdSense · 728×50 Sticky Anchor Slot'}
           </span>
-          {!adConfig.publisherId && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={onOpenAdModal}>
-              সেটআপ
-            </button>
-          )}
         </div>
       )}
     </>

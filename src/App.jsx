@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import AdSenseModal from './components/AdSenseModal';
 import BrandModal from './components/BrandModal';
 import CreatorFrameModal from './components/CreatorFrameModal';
 import MyCreationsModal from './components/MyCreationsModal';
@@ -12,6 +11,7 @@ import TemplatesPage from './pages/TemplatesPage';
 import NewsCardMakerPage from './pages/NewsCardMakerPage';
 import VideoNewsEditorPage from './pages/VideoNewsEditorPage';
 import FreeToolsPage from './pages/FreeToolsPage';
+import AdminPage from './pages/AdminPage';
 import {
   DEFAULT_ADSENSE_CONFIG,
   ensureAdsenseScript,
@@ -19,11 +19,8 @@ import {
   loadAdsenseConfig,
   saveAdsenseConfig,
 } from './config/adsense';
-import {
-  fetchFramesAndStats,
-  fetchSiteSettings,
-  saveSiteSetting,
-} from './utils/api';
+import { DEFAULT_SITE_INFO } from './config/siteInfo';
+import { fetchFramesAndStats, fetchSiteSettings } from './utils/api';
 
 const BRAND_STORAGE_KEY = 'photocardbd_brand_setup_v1';
 
@@ -35,13 +32,21 @@ const DEFAULT_BRAND = {
   primaryColor: '#007a52',
 };
 
+function isAdminPath() {
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+}
+
 export default function App() {
+  const [inAdminRoute, setInAdminRoute] = useState(() => isAdminPath());
   const [activePage, setActivePage] = useState('home');
   const [selectedNewsTemplateId, setSelectedNewsTemplateId] = useState('breaking-1');
   const [selectedPhotoFrameId, setSelectedPhotoFrameId] = useState(null);
   const [theme, setTheme] = useState(() => localStorage.getItem('photocardbd_theme') || 'light');
 
   const [adConfig, setAdConfig] = useState(() => loadAdsenseConfig());
+  const [siteInfo, setSiteInfo] = useState(DEFAULT_SITE_INFO);
+  const [anchorDismissed, setAnchorDismissed] = useState(false);
+
   const [brand, setBrand] = useState(() => {
     try {
       const saved = localStorage.getItem(BRAND_STORAGE_KEY);
@@ -53,28 +58,38 @@ export default function App() {
 
   const [customFrames, setCustomFrames] = useState([]);
   const [frameStats, setFrameStats] = useState({});
-  const [adModalOpen, setAdModalOpen] = useState(false);
   const [brandModalOpen, setBrandModalOpen] = useState(false);
   const [creatorModalOpen, setCreatorModalOpen] = useState(false);
   const [creationsModalOpen, setCreationsModalOpen] = useState(false);
   const [toast, setToast] = useState('');
+
+  // Listen for browser back/forward navigation between / and /admin
+  useEffect(() => {
+    const onPop = () => setInAdminRoute(isAdminPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('photocardbd_theme', theme);
   }, [theme]);
 
-  // Hydrate global AdSense settings, creator frames & stats from Neon Postgres on mount
-  useEffect(() => {
+  const hydratePublicData = useCallback(() => {
     fetchSiteSettings().then((res) => {
-      if (res?.ok && res.settings?.adsense) {
-        const merged = {
-          ...DEFAULT_ADSENSE_CONFIG,
-          ...res.settings.adsense,
-          slots: { ...DEFAULT_ADSENSE_CONFIG.slots, ...(res.settings.adsense.slots || {}) },
-        };
-        setAdConfig(merged);
-        saveAdsenseConfig(merged);
+      if (res?.ok && res.settings) {
+        if (res.settings.adsense) {
+          const mergedAds = {
+            ...DEFAULT_ADSENSE_CONFIG,
+            ...res.settings.adsense,
+            slots: { ...DEFAULT_ADSENSE_CONFIG.slots, ...(res.settings.adsense.slots || {}) },
+          };
+          setAdConfig(mergedAds);
+          saveAdsenseConfig(mergedAds);
+        }
+        if (res.settings.site_info) {
+          setSiteInfo({ ...DEFAULT_SITE_INFO, ...res.settings.site_info });
+        }
       }
     });
 
@@ -87,10 +102,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (adConfig?.enabled && isValidPublisherId(adConfig?.publisherId)) {
+    hydratePublicData();
+  }, [hydratePublicData]);
+
+  useEffect(() => {
+    if (!inAdminRoute && adConfig?.enabled && isValidPublisherId(adConfig?.publisherId)) {
       ensureAdsenseScript(adConfig.publisherId);
     }
-  }, [adConfig]);
+  }, [inAdminRoute, adConfig]);
+
+  useEffect(() => {
+    if (siteInfo?.siteName) {
+      document.title = inAdminRoute
+        ? `অ্যাডমিন প্যানেল — ${siteInfo.siteName}`
+        : `${siteInfo.siteName} — অনলাইন ফটো ফ্রেম, নিউজ কার্ড ও ভিডিও নিউজ মেকার`;
+    }
+  }, [siteInfo?.siteName, inAdminRoute]);
 
   const notify = (msg) => {
     setToast(msg);
@@ -99,26 +126,48 @@ export default function App() {
     }, 3200);
   };
 
-  const handleSaveAdConfig = async (next) => {
-    setAdConfig(next);
-    saveAdsenseConfig(next);
-    await saveSiteSetting('adsense', next);
-  };
-
-  const handleSaveBrand = async (next) => {
+  const handleSaveBrand = (next) => {
     setBrand(next);
     try {
       localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore storage quota
     }
-    await saveSiteSetting('default_brand', {
-      name: next.name,
-      website: next.website,
-      facebook: next.facebook,
-      primaryColor: next.primaryColor,
-    });
   };
+
+  const handleExitAdmin = () => {
+    window.history.pushState({}, '', '/');
+    setInAdminRoute(false);
+    hydratePublicData();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Dedicated, completely separated Admin Route (/admin)
+  if (inAdminRoute) {
+    return (
+      <>
+        <AdminPage
+          onExitAdmin={handleExitAdmin}
+          onSettingsUpdated={(updated) => {
+            if (updated.adsense) {
+              setAdConfig(updated.adsense);
+              saveAdsenseConfig(updated.adsense);
+            }
+            if (updated.site_info) {
+              setSiteInfo({ ...DEFAULT_SITE_INFO, ...updated.site_info });
+            }
+          }}
+          onNotify={notify}
+        />
+        {toast && (
+          <div className="toast-banner" role="status">
+            <CheckCircle2 size={18} color="#10b981" />
+            <span>{toast}</span>
+          </div>
+        )}
+      </>
+    );
+  }
 
   const handleNavigate = (page) => {
     setActivePage(page);
@@ -140,6 +189,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const effectiveAdConfig = {
+    ...adConfig,
+    showAnchorAd: adConfig.showAnchorAd && !anchorDismissed,
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar
@@ -147,18 +201,18 @@ export default function App() {
         onNavigate={handleNavigate}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onOpenAdModal={() => setAdModalOpen(true)}
         onOpenBrandModal={() => setBrandModalOpen(true)}
         onOpenCreationsModal={() => setCreationsModalOpen(true)}
         brand={brand}
+        siteInfo={siteInfo}
       />
 
       <main style={{ flex: 1 }}>
         {activePage === 'home' && (
           <HomePage
             brand={brand}
-            adConfig={adConfig}
-            onOpenAdModal={() => setAdModalOpen(true)}
+            siteInfo={siteInfo}
+            adConfig={effectiveAdConfig}
             onOpenCreatorModal={() => setCreatorModalOpen(true)}
             onNavigate={handleNavigate}
             onSelectNewsTemplate={handleSelectNewsTemplate}
@@ -173,8 +227,7 @@ export default function App() {
             customFrames={customFrames}
             frameStats={frameStats}
             onOpenCreatorModal={() => setCreatorModalOpen(true)}
-            adConfig={adConfig}
-            onOpenAdModal={() => setAdModalOpen(true)}
+            adConfig={effectiveAdConfig}
             onNotify={notify}
           />
         )}
@@ -182,8 +235,7 @@ export default function App() {
         {activePage === 'templates' && (
           <TemplatesPage
             brand={brand}
-            adConfig={adConfig}
-            onOpenAdModal={() => setAdModalOpen(true)}
+            adConfig={effectiveAdConfig}
             onSelectTemplate={handleSelectNewsTemplate}
             onNavigate={handleNavigate}
           />
@@ -195,9 +247,7 @@ export default function App() {
             onSelectTemplate={setSelectedNewsTemplateId}
             brand={brand}
             onOpenBrandModal={() => setBrandModalOpen(true)}
-            onOpenCreationsModal={() => setCreationsModalOpen(true)}
-            adConfig={adConfig}
-            onOpenAdModal={() => setAdModalOpen(true)}
+            adConfig={effectiveAdConfig}
             onNotify={notify}
           />
         )}
@@ -206,9 +256,7 @@ export default function App() {
           <VideoNewsEditorPage
             brand={brand}
             onOpenBrandModal={() => setBrandModalOpen(true)}
-            onOpenCreationsModal={() => setCreationsModalOpen(true)}
-            adConfig={adConfig}
-            onOpenAdModal={() => setAdModalOpen(true)}
+            adConfig={effectiveAdConfig}
             onNotify={notify}
           />
         )}
@@ -216,8 +264,7 @@ export default function App() {
         {activePage === 'tools' && (
           <FreeToolsPage
             brand={brand}
-            adConfig={adConfig}
-            onOpenAdModal={() => setAdModalOpen(true)}
+            adConfig={effectiveAdConfig}
             onNotify={notify}
           />
         )}
@@ -225,19 +272,10 @@ export default function App() {
 
       <Footer
         onNavigate={handleNavigate}
-        onOpenAdModal={() => setAdModalOpen(true)}
-        adConfig={adConfig}
-        onDismissAnchor={() => handleSaveAdConfig({ ...adConfig, showAnchorAd: false })}
+        adConfig={effectiveAdConfig}
+        siteInfo={siteInfo}
+        onDismissAnchor={() => setAnchorDismissed(true)}
       />
-
-      {adModalOpen && (
-        <AdSenseModal
-          adConfig={adConfig}
-          onSave={handleSaveAdConfig}
-          onClose={() => setAdModalOpen(false)}
-          onNotify={notify}
-        />
-      )}
 
       {brandModalOpen && (
         <BrandModal

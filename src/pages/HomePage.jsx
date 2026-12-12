@@ -43,8 +43,8 @@ function HomeFramePreview({ frame }) {
 
 export default function HomePage({
   brand,
+  siteInfo,
   adConfig,
-  onOpenAdModal,
   onOpenCreatorModal,
   onNavigate,
   onSelectNewsTemplate,
@@ -75,10 +75,10 @@ export default function HomePage({
         <div className="container hero-grid">
           <div>
             <div className="hero-eyebrow">
-              <Sparkles size={14} /> ইউনিয়ন পরিষদ নির্বাচন ২০২৭ · ১৮৪+ নিউজ কার্ড ও ভিডিও নিউজ
+              <Sparkles size={14} /> {siteInfo?.heroEyebrow || 'ইউনিয়ন পরিষদ নির্বাচন ২০২৭ · ১৮৪+ নিউজ কার্ড ও ভিডিও নিউজ'}
             </div>
             <h1 className="hero-title">
-              আপনার পছন্দের ফটো ফ্রেম, বাংলা নিউজ কার্ড ও পত্রিকা স্টাইল ভিডিও তৈরি করুন
+              {siteInfo?.heroTitle || 'আপনার পছন্দের ফটো ফ্রেম, বাংলা নিউজ কার্ড ও পত্রিকা স্টাইল ভিডিও তৈরি করুন'}
             </h1>
             <p className="hero-desc">
               মাত্র এক ক্লিকেই নিজের ছবি বা ভিডিও দিয়ে তৈরি করুন প্রফেশনাল ফ্রেম, ১৮৪+ নিউজ ফটোকার্ড এবং ভিডিওর ওপর পত্রিকার লোগো ও উপরে-নিচে হেডলাইনসহ লাইভ নিউজ ভিডিও।
@@ -395,11 +395,11 @@ export default function HomePage({
                 btn: 'নিউজ কার্ড বানান',
               },
               {
-                step: 'ধাপ ৩ · Google AdSense',
-                title: 'নিজের AdSense আইডি যুক্ত করে আয় শুরু করুন',
-                desc: 'উপরে থাকা অ্যাড সেটিংস বাটনে ক্লিক করে আপনার ca-pub-... Publisher ID ও Slot ID বসিয়ে দিন, সাথে সাথে লাইভ অ্যাড চালু হবে।',
-                action: onOpenAdModal,
-                btn: 'অ্যাড সেটিংস খুলুন',
+                step: 'ধাপ ৩ · ফটো ও টেক্সট ফ্রেম',
+                title: 'নির্বাচন, ঈদ ও উৎসবের ফটো ফ্রেম তৈরি করুন',
+                desc: 'পছন্দের ফটো বা টেক্সট ফ্রেমে নিজের ছবি, নাম ও পদবি বসিয়ে জুম/ড্র্যাগ করে এক ক্লিকেই HD PNG ডাউনলোড করুন।',
+                action: () => onNavigate('frames'),
+                btn: 'ফটো ফ্রেম দেখুন',
               },
             ].map((tut) => (
               <div
@@ -445,7 +445,7 @@ export default function HomePage({
                 নিজের ফ্রেম যুক্ত করতে চান বা কাস্টম নিউজ পোর্টাল দরকার?
               </h2>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
-                ফটো ফ্রেম এডিটরে সরাসরি নিজের PNG ফ্রেম আপলোড করুন অথবা আমাদের হটলাইনে যোগাযোগ করুন: <strong>01580-578930</strong>
+                ফটো ফ্রেম এডিটরে সরাসরি নিজের PNG ফ্রেম আপলোড করুন অথবা আমাদের হটলাইনে যোগাযোগ করুন: <strong>{siteInfo?.hotline || '01580-578930'}</strong>
               </p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -456,7 +456,7 @@ export default function HomePage({
               >
                 নিজের PNG ফ্রেম পাবলিশ করুন
               </button>
-              <a href="mailto:support@photocardbd.com" className="btn btn-secondary">
+              <a href={`mailto:${siteInfo?.email || 'support@photocardbd.com'}`} className="btn btn-secondary">
                 <Phone size={15} /> মেসেজ করুন
               </a>
             </div>

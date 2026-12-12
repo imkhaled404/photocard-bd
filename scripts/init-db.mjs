@@ -14,9 +14,11 @@ if (!process.env.DATABASE_URL) {
 }
 
 import { ensureSchema, getSql } from '../api/_db.js';
+import { ensureAdminTables } from '../api/_auth.js';
 
 async function main() {
   await ensureSchema();
+  await ensureAdminTables();
   const sql = getSql();
   const tables = await sql`
     SELECT table_name
