@@ -158,7 +158,7 @@ export default function HomePage({
 
       <div className="container">
         {/* TOP GOOGLE ADSENSE LEADERBOARD */}
-        <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+        <AdSlot variant="leaderboard" adConfig={adConfig} />
 
         {/* VIDEO NEWS FEATURE BANNER */}
         <section className="section" style={{ paddingBottom: 16 }}>
@@ -268,7 +268,7 @@ export default function HomePage({
         </section>
 
         {/* MID-CONTENT GOOGLE ADSENSE BANNER */}
-        <AdSlot variant="midLeaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+        <AdSlot variant="midLeaderboard" adConfig={adConfig} />
 
         {/* OUR COLLECTION: PHOTO FRAMES + IN-FEED AD */}
         <section className="section">
@@ -319,7 +319,7 @@ export default function HomePage({
             ))}
 
             {/* 8th Grid Slot: Native In-Feed Google AdSense Card */}
-            <AdSlot variant="infeed" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+            <AdSlot variant="infeed" adConfig={adConfig} compact />
           </div>
         </section>
 

@@ -349,7 +349,7 @@ export default function VideoNewsEditorPage({
         </button>
       </div>
 
-      <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+      <AdSlot variant="leaderboard" adConfig={adConfig} />
 
       {/* Hidden native video source driving the real-time Canvas */}
       {videoUrl && (
@@ -652,7 +652,7 @@ export default function VideoNewsEditorPage({
           )}
 
           {/* High-RPM Sidebar Google AdSense */}
-          <AdSlot variant="rectangle" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+          <AdSlot variant="rectangle" adConfig={adConfig} compact />
         </div>
 
         {/* RIGHT: LIVE VIDEO STAGE & EXPORT */}
@@ -809,7 +809,7 @@ export default function VideoNewsEditorPage({
           </div>
 
           <div style={{ marginTop: 16 }}>
-            <AdSlot variant="preDownload" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+            <AdSlot variant="preDownload" adConfig={adConfig} compact />
           </div>
         </div>
       </div>

@@ -127,7 +127,7 @@ export default function NewsCardMakerPage({
         </div>
       </div>
 
-      <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+      <AdSlot variant="leaderboard" adConfig={adConfig} />
 
       <div className="studio-layout">
         {/* LEFT: CONTROLS */}
@@ -454,7 +454,7 @@ export default function NewsCardMakerPage({
           ))}
 
           {/* Editor Sidebar Google AdSense Box (High-RPM 300x250) */}
-          <AdSlot variant="rectangle" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+          <AdSlot variant="rectangle" adConfig={adConfig} compact />
         </div>
 
         {/* RIGHT: LIVE STAGE & TEMPLATE SWITCHER */}
@@ -576,7 +576,7 @@ export default function NewsCardMakerPage({
           </div>
 
           <div style={{ marginTop: 14 }}>
-            <AdSlot variant="preDownload" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+            <AdSlot variant="preDownload" adConfig={adConfig} compact />
           </div>
         </div>
       </div>

@@ -123,7 +123,7 @@ export default function FreeToolsPage({ brand, adConfig, onOpenAdModal, onNotify
         </div>
       </div>
 
-      <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+      <AdSlot variant="leaderboard" adConfig={adConfig} />
 
       <div className="pill-tabs" style={{ marginBottom: 24 }}>
         {[
@@ -189,7 +189,7 @@ export default function FreeToolsPage({ brand, adConfig, onOpenAdModal, onNotify
             <button type="button" className="btn btn-primary" onClick={downloadCard}>
               <Download size={16} /> এই রেডি কার্ড ডাউনলোড করুন (PNG)
             </button>
-            <AdSlot variant="rectangle" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+            <AdSlot variant="rectangle" adConfig={adConfig} compact />
           </div>
 
           <div className="studio-stage">

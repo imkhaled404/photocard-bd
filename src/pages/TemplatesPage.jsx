@@ -65,7 +65,7 @@ export default function TemplatesPage({
         </div>
       </div>
 
-      <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+      <AdSlot variant="leaderboard" adConfig={adConfig} />
 
       <div className="filter-bar">
         <div className="search-input-wrap">
@@ -161,7 +161,7 @@ export default function TemplatesPage({
 
             {/* In-Feed Native Google AdSense Slot every 11 cards */}
             {(idx + 1) % 11 === 0 && (
-              <AdSlot variant="infeed" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+              <AdSlot variant="infeed" adConfig={adConfig} compact />
             )}
           </React.Fragment>
         ))}

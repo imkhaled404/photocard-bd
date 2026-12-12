@@ -217,7 +217,7 @@ export default function PhotoFramesPage({
           <ArrowLeft size={15} /> সকল ফ্রেম গ্যালারিতে ফিরুন
         </button>
 
-        <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+        <AdSlot variant="leaderboard" adConfig={adConfig} />
 
         <div className="studio-layout">
           <div className="studio-controls">
@@ -326,7 +326,7 @@ export default function PhotoFramesPage({
               </label>
             </div>
 
-            <AdSlot variant="rectangle" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+            <AdSlot variant="rectangle" adConfig={adConfig} compact />
           </div>
 
           <div className="studio-stage">
@@ -349,7 +349,7 @@ export default function PhotoFramesPage({
             </div>
 
             <div style={{ marginTop: 14 }}>
-              <AdSlot variant="preDownload" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+              <AdSlot variant="preDownload" adConfig={adConfig} compact />
             </div>
           </div>
         </div>
@@ -381,7 +381,7 @@ export default function PhotoFramesPage({
         )}
       </div>
 
-      <AdSlot variant="leaderboard" adConfig={adConfig} onOpenSettings={onOpenAdModal} />
+      <AdSlot variant="leaderboard" adConfig={adConfig} />
 
       <div className="filter-bar">
         <div className="search-input-wrap">
@@ -449,7 +449,7 @@ export default function PhotoFramesPage({
               </article>
 
               {(idx + 1) % 7 === 0 && (
-                <AdSlot variant="infeed" adConfig={adConfig} onOpenSettings={onOpenAdModal} compact />
+                <AdSlot variant="infeed" adConfig={adConfig} compact />
               )}
             </React.Fragment>
           );
